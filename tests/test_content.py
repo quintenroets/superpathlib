@@ -67,7 +67,7 @@ def test_content_property(
 
 
 @parametrize_content_properties
-@settings(slower_test_settings, max_examples=2, deadline=3000)
+@settings(max_examples=2, deadline=3000)
 @given(data=strategies.data())
 def test_encrypted_content_property(
     encrypted_path: Path,

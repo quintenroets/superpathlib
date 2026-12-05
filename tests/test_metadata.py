@@ -6,10 +6,8 @@ from hypothesis import given, strategies
 
 from superpathlib import Path
 from tests.content import Given, slower_test_settings
-from tests.utils import ignore_fixture_warning
 
 
-@ignore_fixture_warning
 # avoid small numbers
 @given(mtime=strategies.floats(min_value=0.1, max_value=time.time()))
 def test_mtime(path: Path, mtime: float) -> None:
@@ -32,7 +30,6 @@ def test_filetypes(path: Path) -> None:
         assert path.with_suffix(f".{extension}").filetype == filetype
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_content_hash(path: Path, content: bytes) -> None:
     path.byte_content = content

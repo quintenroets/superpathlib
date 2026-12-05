@@ -3,9 +3,17 @@ from typing import cast
 from unittest.mock import patch
 
 import pytest
+from hypothesis import HealthCheck, settings
 
 from superpathlib import Path
 from superpathlib.encrypted import EncryptedPath
+
+
+def pytest_configure() -> None:
+    profile = "function_scoped_fixtures"
+    suppressed_checks = (HealthCheck.function_scoped_fixture,)
+    settings.register_profile(profile, suppress_health_check=suppressed_checks)
+    settings.load_profile(profile)
 
 
 @pytest.fixture(autouse=True, scope="session")

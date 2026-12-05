@@ -6,7 +6,6 @@ import pytest
 
 from superpathlib import Path
 from tests.content import Given, slower_test_settings
-from tests.utils import ignore_fixture_warning
 
 MTIME_TOLERANCE = 0.01
 
@@ -64,7 +63,6 @@ def provision_archive(name: str, directory: Path) -> Path:
     return path
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_copy(path: Path, path2: Path, content: bytes) -> None:
     path.byte_content = content
@@ -98,7 +96,6 @@ def test_move(path: Path, path2: Path, content: bytes) -> None:
     assert_moved(path, path2, content)
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_move_existing(path: Path, target_path: Path, content: bytes) -> None:
     path.byte_content = content
@@ -107,7 +104,6 @@ def test_move_existing(path: Path, target_path: Path, content: bytes) -> None:
     assert_moved(path, target_path, content)
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_move_parent_not_existing(
     directory: Path,
@@ -143,7 +139,6 @@ def test_move_directory(
     assert target_directory.content_hash == content_hash
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_move_directory_existing(
     directory: Path,
@@ -156,7 +151,6 @@ def test_move_directory_existing(
     verify_move_existing(move_function, directory, target_directory, content)
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_replace_directory_existing(
     directory: Path,
@@ -215,7 +209,6 @@ def test_with_timestamp(path: Path) -> None:
     assert path.with_timestamp()
 
 
-@ignore_fixture_warning
 @Given.lines
 def test_subpath(path: Path, content: list[str]) -> None:
     parts = [name for name in content if name]

@@ -1,9 +1,7 @@
 from superpathlib import Path
 from tests.content import Given
-from tests.utils import ignore_fixture_warning
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_common_folder_functionality(path: Path, content: bytes) -> None:
     common_folder_path = Path.HOME / path
@@ -11,7 +9,6 @@ def test_common_folder_functionality(path: Path, content: bytes) -> None:
     assert common_folder_path.byte_content == content
 
 
-@ignore_fixture_warning
 @Given.bytes
 def test_instance_common_folder_functionality(path: Path, content: bytes) -> None:
     common_folder_path = Path().HOME / path

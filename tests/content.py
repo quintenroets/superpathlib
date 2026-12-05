@@ -1,4 +1,4 @@
-from hypothesis import HealthCheck, given, settings, strategies
+from hypothesis import given, settings, strategies
 from hypothesis.extra import numpy
 from hypothesis.strategies import SearchStrategy
 
@@ -32,9 +32,4 @@ class Given:
     lines = given(content=Strategies.lines)
 
 
-suppressed_health_checks = (HealthCheck.function_scoped_fixture,)
-slower_test_settings = settings(
-    max_examples=10,
-    suppress_health_check=suppressed_health_checks,
-    deadline=1000,
-)
+slower_test_settings = settings(max_examples=10, deadline=1000)

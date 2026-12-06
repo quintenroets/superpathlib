@@ -60,7 +60,7 @@ for line in path.lines:
     * has_children: whether a path has children
     * number_of_children: number of children in a folder
     * filetype: content type of a file
-    * content_hash: a hash of the complete substructure found in a folder
+    * content_hash: sha256 of a file or folder
 * get & set:
     * mtime: modified time
 

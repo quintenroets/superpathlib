@@ -1,6 +1,4 @@
 import os
-import warnings
-from typing import cast
 
 from . import base
 from .utils import catch_missing
@@ -50,27 +48,16 @@ class Path(base.Path):
         return filetype
 
     @property
-    def content_hash(self) -> str | None:
-        return self.file_content_hash if self.is_file() else self.dir_content_hash
-
-    @property
-    def dir_content_hash(self) -> str | None:
-        # dirhash package throws annoying warnings
-        warnings.filterwarnings(
-            action="ignore",
-            module="pkg_resources|dirhash",
-            category=DeprecationWarning,
-        )
-
-        import dirhash  # , autoimport
-
-        # use default algorithm used in cloud provider checksums
-        # can be efficient because not used for cryptographic security
-        return cast("str", dirhash.dirhash(self, "md5")) if self.has_children else None
-
-    @property
-    def file_content_hash(self) -> str:
+    def content_hash(self) -> str:
         import hashlib
 
-        with self.open("rb") as fp:
-            return hashlib.file_digest(fp, "sha512").hexdigest()
+        algorithm = "sha256"
+        if self.is_file():
+            with self.open("rb") as file:
+                hash_ = hashlib.file_digest(file, algorithm)
+        else:
+            hash_ = hashlib.new(algorithm)
+            for path in sorted(self.rglob("*")):
+                file_hash = path.content_hash if path.is_file() else ""
+                hash_.update(f"{path.relative_to(self)}\0{file_hash}\0".encode())
+        return hash_.hexdigest()

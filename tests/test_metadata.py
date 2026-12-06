@@ -33,8 +33,7 @@ def test_filetypes(path: Path) -> None:
 @Given.bytes
 def test_content_hash(path: Path, content: bytes) -> None:
     path.byte_content = content
-    content_hash = hashlib.new("sha512", data=content).hexdigest()
-    assert path.content_hash == content_hash
+    assert path.content_hash == hashlib.sha256(content).hexdigest()
 
 
 def test_number_of_children(directory: Path) -> None:

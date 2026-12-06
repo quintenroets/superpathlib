@@ -68,4 +68,4 @@ class Archive(Generic[P]):
         (extraction_directory / "__MACOSX").rmtree(missing_ok=True)
         subfolder = extraction_directory / extraction_directory.name
         if subfolder.exists() and extraction_directory.number_of_children == 1:
-            subfolder.pop_parent()  # pragma: nocover
+            subfolder.pop_parent()

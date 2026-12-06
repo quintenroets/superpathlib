@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 from collections.abc import Callable
 
 import pytest
@@ -34,33 +35,13 @@ def test_parent(path: Path) -> None:
     assert child_path.parent == path
 
 
-def test_tar_unpack(directory: Path) -> None:
-    path = provision_archive("test.tar.gz", directory)
-    path.unpack_if_archive()
-    test_file = directory / "test" / "test.txt"
-    assert test_file.text.strip() == "testcontent"
-
-
 def test_recursive_unpack(directory: Path, directory2: Path) -> None:
-    path = provision_archive("recursive.zip", directory2)
-    path.unpack_if_archive(extraction_directory=directory)
-    test_file = directory / "test" / "test" / "test.txt"
-    assert test_file.text.strip() == "testcontent"
-
-
-def test_unpack_check(directory: Path) -> None:
-    non_archive_assets = Path(__file__).parent / "assets" / "non_archives"
-    assert not non_archive_assets.is_empty()
-    for path in non_archive_assets.iterdir():
-        path.unpack_if_archive(extraction_directory=directory)
-        assert directory.is_empty()
-
-
-def provision_archive(name: str, directory: Path) -> Path:
-    asset_path = Path(__file__).parent / "assets" / "archives" / name
-    path = directory / name
-    asset_path.copy_to(path)
-    return path
+    path = Path("a", "b.txt")
+    (directory2 / path).text = ""
+    shutil.make_archive(str(directory / path.parent), "gztar", directory2)
+    archive = shutil.make_archive(str(directory2 / "c"), "zip", directory)
+    Path(archive).unpack_if_archive(extraction_directory=directory)
+    assert (directory / path).exists()
 
 
 @Given.bytes

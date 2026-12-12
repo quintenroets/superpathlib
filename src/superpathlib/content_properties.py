@@ -9,8 +9,6 @@ from .utils import catch_missing
 if typing.TYPE_CHECKING:  # pragma: nocover
     from collections.abc import Iterable
 
-    from numpy.typing import NDArray
-
 
 class Path(metadata_properties.Path):
     """
@@ -41,15 +39,6 @@ class Path(metadata_properties.Path):
     @lines.setter
     def lines(self, lines: Iterable[Any]) -> None:
         self.text = "\n".join(str(line) for line in lines)
-
-    @property
-    def content_lines(self) -> list[str]:
-        return [line for line in self.lines if line]
-
-    @content_lines.setter
-    def content_lines(self, lines: Iterable[Any]) -> None:
-        lines = (line for line in lines if line)
-        self.lines = typing.cast("list[str]", lines)
 
     @property
     @catch_missing(default=None)
@@ -94,17 +83,3 @@ class Path(metadata_properties.Path):
             cache_file.json = self.yaml
             cache_file.mtime = mtime
         return cache_file.json if exists else None
-
-    @property
-    def numpy(self) -> NDArray[Any]:
-        import numpy as np
-
-        with self.open("rb") as fp:
-            return np.load(fp)  # type: ignore[no-any-return]
-
-    @numpy.setter
-    def numpy(self, value: NDArray[Any]) -> None:
-        import numpy as np
-
-        with self.open("wb") as fp:
-            np.save(fp, value)

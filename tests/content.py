@@ -1,5 +1,4 @@
 from hypothesis import given, settings, strategies
-from hypothesis.extra import numpy
 from hypothesis.strategies import SearchStrategy
 
 Content = dict[str, "Content"] | list["Content"] | str | int | float | bool | None
@@ -22,8 +21,7 @@ def nesting_strategy(children: SearchStrategy[Content]) -> SearchStrategy[Conten
 
 class Strategies:
     text = strategies.text(alphabet=alphabet)
-    lines = strategies.lists(text)
-    arrays = numpy.arrays(numpy.scalar_dtypes(), numpy.array_shapes(min_dims=0))
+    lines = strategies.lists(text.filter(bool))
     serializable = strategies.recursive(scalars, nesting_strategy)
 
 

@@ -12,7 +12,7 @@ Superpathlib is an enhanced version of Python's standard [pathlib](https://docs.
 For custom operations, the package supports subclassing, which has been added to the standard library in [python3.12](https://docs.python.org/3/whatsnew/3.12.html).
 
 ## Key features:
-* Read and write content in various formats such as text, bytes, YAML, JSON, and even NumPy arrays
+* Read and write content in various formats such as text, bytes, YAML and JSON
 * Access and modify file metadata like file size and modification time
 * Utility methods:
     * `rmtree` to remove directories recursively
@@ -34,7 +34,6 @@ path = Path(filename)
 * lines
 * yaml
 * json
-* numpy
 
 read-only:
 * cached_yaml: yaml content, cached as json next to the file

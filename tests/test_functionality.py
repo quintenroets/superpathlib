@@ -163,9 +163,8 @@ def assert_moved(source: Path, dest: Path, content: bytes) -> None:
 
 @Given.lines
 def test_subpath(path: Path, content: list[str]) -> None:
-    parts = [name for name in content if name]
-    sub_path = path.subpath(*parts)
-    for part in parts:
+    sub_path = path.subpath(*content)
+    for part in content:
         cleaned_part = part.replace("/", "_").replace(".", "_")
         assert cleaned_part in sub_path.parts
 

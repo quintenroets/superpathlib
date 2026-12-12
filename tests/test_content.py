@@ -1,9 +1,7 @@
 import operator
-from collections.abc import Callable, Iterator
-from functools import partial
+from collections.abc import Iterator
 from typing import Any, NamedTuple, assert_type
 
-import numpy as np
 import pytest
 from hypothesis import given, settings, strategies
 from hypothesis.strategies import SearchStrategy
@@ -13,31 +11,14 @@ from tests.content import Strategies, slower_test_settings
 
 
 class ContentProperty(NamedTuple):
-    setter: str
+    name: str
     strategy: SearchStrategy[Any]
-    equals: Callable[[Any, Any], bool] = operator.eq
-    getter_override: str | None = None
-
-    @property
-    def getter(self) -> str:
-        return self.getter_override or self.setter
 
     def verify_round_trip(self, path: Path, data: strategies.DataObject) -> None:
         content = data.draw(self.strategy)
-        setattr(path, self.setter, content)
-        result = getattr(path, self.getter)
-        assert self.equals(result, content)
+        setattr(path, self.name, content)
+        assert getattr(path, self.name) == content
 
-
-def equals_split_lines(result: list[str], content: list[str]) -> bool:
-    return result == "\n".join(content).splitlines()
-
-
-def equals_non_empty(result: list[str], content: list[str]) -> bool:
-    return result == [line for line in content if line]
-
-
-equals_numpy = partial(np.array_equal, equal_nan=True)
 
 parametrize_content_properties = pytest.mark.parametrize(
     "content_property",
@@ -46,12 +27,9 @@ parametrize_content_properties = pytest.mark.parametrize(
         ContentProperty("text", Strategies.text),
         ContentProperty("json", Strategies.serializable),
         ContentProperty("yaml", Strategies.serializable),
-        ContentProperty("lines", Strategies.lines, equals_split_lines),
-        ContentProperty("numpy", Strategies.arrays, equals_numpy),
-        ContentProperty("lines", Strategies.lines, equals_non_empty, "content_lines"),
-        ContentProperty("content_lines", Strategies.lines, equals_non_empty, "lines"),
+        ContentProperty("lines", Strategies.lines),
     ],
-    ids=lambda property_: f"{property_.setter}_to_{property_.getter}",
+    ids=operator.attrgetter("name"),
 )
 
 

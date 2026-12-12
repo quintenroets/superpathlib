@@ -55,9 +55,7 @@ for line in path.lines:
 ### 2) Use instance properties to get/set file metadata:
 * get:
     * size: filesize
-    * is_root: whether the owner of the file is a root user
-    * has_children: whether a path has children
-    * number_of_children: number of children in a folder
+    * is_empty: empty folder, empty file, or missing path
     * filetype: content type of a file
     * content_hash: sha256 of a file or folder
 * get & set:
@@ -86,9 +84,7 @@ names = names_path.lines
 * find(): recursively find all paths under a root that match a condition (extra options available for performance optimization)
 * rmtree(): remove directory recursively
 * copy_to(dest): copy content to dest
-* copy_mtime_to(dest): recursively copy modified time to all n-level children of dest
 * tempfile(): create temporary file that can be used as context manager
-* pop_parent(): remove first parent from path in filesystem
 
 examples:
 

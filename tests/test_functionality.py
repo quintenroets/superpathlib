@@ -1,6 +1,5 @@
 import os
 import re
-import shutil
 from collections.abc import Callable
 
 import pytest
@@ -33,15 +32,6 @@ def test_deletion(path: Path) -> None:
 def test_parent(path: Path) -> None:
     child_path = path / path.name
     assert child_path.parent == path
-
-
-def test_recursive_unpack(directory: Path, directory2: Path) -> None:
-    path = Path("a", "b.txt")
-    (directory2 / path).text = ""
-    shutil.make_archive(str(directory / path.parent), "gztar", directory2)
-    archive = shutil.make_archive(str(directory2 / "c"), "zip", directory)
-    Path(archive).unpack_if_archive(extraction_directory=directory)
-    assert (directory / path).exists()
 
 
 @Given.bytes

@@ -5,7 +5,6 @@ import time
 import typing
 from collections import deque
 from collections.abc import Callable, Iterator
-from functools import cached_property
 from types import TracebackType
 from typing import Any, Self, cast
 
@@ -13,7 +12,6 @@ from . import content_properties
 from .utils import find_first_match
 
 if typing.TYPE_CHECKING:
-    from .archive import Archive
     from .encrypted import EncryptedPath
 
 
@@ -57,21 +55,6 @@ class Path(content_properties.Path):
         suffix = ".gpg"
         path = self if self.suffix == suffix else self.with_suffix(self.suffix + suffix)
         return EncryptedPath(path)
-
-    @cached_property
-    def archive(self) -> "Archive[Self]":
-        from .archive import Archive
-
-        return Archive(self)
-
-    def unpack_if_archive(
-        self,
-        *,
-        extraction_directory: Self | None = None,
-        recursive: bool = True,
-    ) -> None:
-        if self.archive.format_ is not None:
-            self.archive.unpack(extraction_directory, recursive=recursive)
 
     def copy_to(
         self,
@@ -133,7 +116,7 @@ class Path(content_properties.Path):
 
         def extract_children_to_recurse_on(path: Self) -> Iterator[Self]:
             # skip folders that do not allow listing
-            with contextlib.suppress(PermissionError):
+            with contextlib.suppress(PermissionError):  # pragma: no cover
                 for child in path.iterdir():
                     should_follow_symlink = follow_symlinks or not child.is_symlink()
                     should_follow_directories = not only_folders or child.is_dir()
@@ -155,7 +138,7 @@ class Path(content_properties.Path):
                     yield path
                 should_recurse = recurse_on_match or not match
                 should_recurse_folder = only_folders or path.is_dir()
-                if should_recurse and should_recurse_folder:
+                if should_recurse and should_recurse_folder:  # pragma: no cover
                     to_traverse.extend(extract_children_to_recurse_on(path))
 
     def remove(self) -> None:

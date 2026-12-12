@@ -106,7 +106,7 @@ def test_move_directory(
 
     directory.rename(target_directory)
 
-    assert directory.is_empty()
+    assert directory.is_empty
     assert target_directory.content_hash == content_hash
 
 
@@ -152,32 +152,13 @@ def verify_move_existing(
     content_hash = directory.content_hash
     move_function()
 
-    assert directory.is_empty()
+    assert directory.is_empty
     assert directory2.content_hash == content_hash
 
 
 def assert_moved(source: Path, dest: Path, content: bytes) -> None:
     assert not source.exists()
     assert dest.byte_content == content
-
-
-def test_with_non_existent_name(path: Path) -> None:
-    paths: list[Path] = []
-    for _ in range(5):
-        new_path = path.with_nonexistent_name()
-        if paths:
-            assert paths[-1] != new_path
-        else:
-            assert new_path != path
-        new_path.touch()
-        paths.append(new_path)
-
-    for created_path in paths:
-        created_path.unlink()
-
-
-def test_with_timestamp(path: Path) -> None:
-    assert path.with_timestamp()
 
 
 @Given.lines
@@ -199,20 +180,6 @@ def test_rmtree_preserve_root(directory: Path) -> None:
     directory.rmtree(remove_root=False)
 
 
-def test_pop_parent(directory: Path) -> None:
-    grandchild = directory / "child" / "grandchild"
-    grandchild.touch()
-    grandchild.pop_parent()
-    assert not grandchild.exists()
-
-
-def test_pop_parent_same_name(directory: Path) -> None:
-    grandchild = directory / "child" / "child"
-    grandchild.touch()
-    grandchild.pop_parent()
-    assert not grandchild.exists()
-
-
 def test_rmdir(directory: Path) -> None:
     directory.rmdir()
 
@@ -221,3 +188,9 @@ def test_touch(path: Path) -> None:
     path.touch(mtime=1)
     assert path.exists()
     assert abs(path.mtime - 1) < MTIME_TOLERANCE
+
+
+def test_touch_creates_parent(directory: Path) -> None:
+    path = directory / "a" / "b"
+    path.touch()
+    assert path.exists()

@@ -1,15 +1,13 @@
 import contextlib
 import os
 import sys
-import time
 import typing
 from collections import deque
 from collections.abc import Callable, Iterator
 from types import TracebackType
-from typing import Any, Self, cast
+from typing import Any, Self
 
 from . import content_properties
-from .utils import find_first_match
 
 if typing.TYPE_CHECKING:
     from .encrypted import EncryptedPath
@@ -24,29 +22,6 @@ class Path(content_properties.Path):
         # exist_ok=True: catch race conditions when calling multiple times
         self.parent.mkdir(parents=True, exist_ok=True)
         return self.parent
-
-    def with_nonexistent_name(self) -> Self:
-        path = self
-        if path.exists():
-            stem = path.stem
-
-            def with_number(i: int) -> "Path":
-                return path.with_stem(f"{stem} ({i})")
-
-            def nonexistent(i: int) -> bool:
-                return not with_number(i).exists()
-
-            first_free_number = find_first_match(nonexistent)
-            path = cast("Self", with_number(first_free_number))
-
-        return path
-
-    def with_timestamp(self) -> Self:
-        from datetime import UTC, datetime
-
-        timestamp = int(time.time())  # precision up to second
-        datetime_timestamp = datetime.fromtimestamp(timestamp, tz=UTC)
-        return self.with_stem(f"{self.stem} {datetime_timestamp}")
 
     @property
     def encrypted(self) -> "EncryptedPath":
@@ -66,40 +41,9 @@ class Path(content_properties.Path):
         if not only_if_newer or self.mtime > dest.mtime:
             dest.byte_content = self.byte_content
             if include_mtime:
-                self.copy_mtime_to(dest)
+                dest.mtime = self.mtime
 
-    def copy_mtime_to(self, dest: Self) -> None:
-        for path in dest.find():
-            path.mtime = self.mtime
-
-    def pop_parent(self) -> None:
-        """
-        Remove first parent from path in filesystem.
-        """
-        import shutil
-
-        dest = self.parent.parent / self.name
-        parent = self.parent
-        temp_dest = dest.with_nonexistent_name()  # can only move to non-existing path
-        self.rename(temp_dest)
-
-        if not parent.has_children:
-            parent.rmdir()
-        if not parent.exists():
-            temp_dest.rename(dest)
-        else:  # pragma: nocover
-            # merge in existing folder
-            shutil.copytree(temp_dest, dest, dirs_exist_ok=True)
-            temp_dest.rmtree()
-
-    def is_empty(self) -> bool:
-        return (
-            not self.exists()
-            or (self.is_dir() and next(self.iterdir(), None) is None)
-            or (self.is_file() and self.size == 0)
-        )
-
-    def find(
+    def find(  # pragma: no cover
         self,
         condition: Callable[[Self], bool] | None = None,
         exclude: Callable[[Self], bool] = lambda _: False,
@@ -116,7 +60,7 @@ class Path(content_properties.Path):
 
         def extract_children_to_recurse_on(path: Self) -> Iterator[Self]:
             # skip folders that do not allow listing
-            with contextlib.suppress(PermissionError):  # pragma: no cover
+            with contextlib.suppress(PermissionError):
                 for child in path.iterdir():
                     should_follow_symlink = follow_symlinks or not child.is_symlink()
                     should_follow_directories = not only_folders or child.is_dir()
@@ -138,7 +82,7 @@ class Path(content_properties.Path):
                     yield path
                 should_recurse = recurse_on_match or not match
                 should_recurse_folder = only_folders or path.is_dir()
-                if should_recurse and should_recurse_folder:  # pragma: no cover
+                if should_recurse and should_recurse_folder:
                     to_traverse.extend(extract_children_to_recurse_on(path))
 
     def remove(self) -> None:

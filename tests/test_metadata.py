@@ -36,13 +36,13 @@ def test_content_hash(path: Path, content: bytes) -> None:
     assert path.content_hash == hashlib.sha256(content).hexdigest()
 
 
-def test_number_of_children(directory: Path) -> None:
-    assert directory.number_of_children == 0
-
-
-def test_is_root(directory: Path) -> None:
-    directory.rmdir()
-    assert directory.is_root is not None
+def test_is_empty(directory: Path) -> None:
+    assert directory.is_empty
+    child = directory / "child"
+    child.touch()
+    assert not directory.is_empty
+    child.text = "content"
+    assert not child.is_empty
 
 
 def test_default(path: Path) -> None:

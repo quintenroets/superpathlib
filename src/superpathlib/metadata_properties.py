@@ -24,19 +24,8 @@ class Path(base.Path):
         return self.stat().st_size
 
     @property
-    def is_root(self) -> bool:
-        path = self
-        while not path.exists():
-            path = path.parent
-        return path.owner() == "root"
-
-    @property
-    def has_children(self) -> bool:
-        return next(self.iterdir(), None) is not None if self.is_dir() else False
-
-    @property
-    def number_of_children(self) -> int:
-        return sum(1 for _ in self.iterdir()) if self.is_dir() else 0
+    def is_empty(self) -> bool:
+        return not any(self.iterdir()) if self.is_dir() else self.size == 0
 
     @property
     def filetype(self) -> str | None:

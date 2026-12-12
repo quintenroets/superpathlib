@@ -2,8 +2,7 @@ import contextlib
 import os
 import sys
 import typing
-from collections import deque
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from types import TracebackType
 from typing import Any, Self
 
@@ -42,48 +41,6 @@ class Path(content_properties.Path):
             dest.byte_content = self.byte_content
             if include_mtime:
                 dest.mtime = self.mtime
-
-    def find(  # pragma: no cover
-        self,
-        condition: Callable[[Self], bool] | None = None,
-        exclude: Callable[[Self], bool] = lambda _: False,
-        *,
-        recurse_on_match: bool = False,
-        follow_symlinks: bool = False,
-        only_folders: bool = False,
-    ) -> Iterator[Self]:
-        """
-        Find all subpaths under path that match condition.
-
-        only_folders option can be used for efficiency reasons
-        """
-
-        def extract_children_to_recurse_on(path: Self) -> Iterator[Self]:
-            # skip folders that do not allow listing
-            with contextlib.suppress(PermissionError):
-                for child in path.iterdir():
-                    should_follow_symlink = follow_symlinks or not child.is_symlink()
-                    should_follow_directories = not only_folders or child.is_dir()
-                    if should_follow_symlink and should_follow_directories:
-                        yield child
-
-        if condition is None:
-            recurse_on_match = True
-
-            def condition(_: Self) -> bool:
-                return True
-
-        to_traverse = deque([self] if self.exists() else [])
-        while to_traverse:
-            path = to_traverse.popleft()
-            if not exclude(path):
-                match = condition(path)
-                if match:
-                    yield path
-                should_recurse = recurse_on_match or not match
-                should_recurse_folder = only_folders or path.is_dir()
-                if should_recurse and should_recurse_folder:
-                    to_traverse.extend(extract_children_to_recurse_on(path))
 
     def remove(self) -> None:
         if self.is_dir():

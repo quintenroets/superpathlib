@@ -18,7 +18,6 @@ For custom operations, the package supports subclassing, which has been added to
     * `rmtree` to remove directories recursively
     * `copy_to` to copy content
     * `tempfile` to create and use temporary files
-    * `find` for recursive search
 
 ## Usage
 
@@ -80,22 +79,17 @@ names_path = Path.assets / 'names'
 names = names_path.lines
 ```
 ### 4) Use additional functionality
-* find(): recursively find all paths under a root that match a condition (extra options available for performance optimization)
 * rmtree(): remove directory recursively
 * copy_to(dest): copy content to dest
 * tempfile(): create temporary file that can be used as context manager
 
-examples:
+example:
 
 ```shell
 with Path.tempfile() as tmp:
     do_work(logfile=tmp)
     log = tmp.text
 process(log)
-
-is_git_root = lambda p: (p / '.git').exists()
-for git_path in root.find(is_git_root):
-    process_git(git_path)
 ```
 ### 5) Enhance existing functionality
 * Automatically create parents when writing files, creating new files, renaming files, ..

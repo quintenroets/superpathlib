@@ -77,9 +77,7 @@ def test_move_existing(path: Path, target_path: Path, content: bytes) -> None:
 
 @Given.bytes
 def test_move_parent_not_existing(
-    directory: Path,
-    directory2: Path,
-    content: bytes,
+    directory: Path, directory2: Path, content: bytes
 ) -> None:
     directory.rmtree()
     path = directory / directory.name
@@ -93,9 +91,7 @@ def test_move_parent_not_existing(
 @slower_test_settings
 @Given.bytes
 def test_move_directory(
-    directory: Path,
-    target_directory: Path,
-    content: bytes,
+    directory: Path, target_directory: Path, content: bytes
 ) -> None:
     filename = directory.name
     subpath = directory / filename
@@ -112,9 +108,7 @@ def test_move_directory(
 
 @Given.bytes
 def test_move_directory_existing(
-    directory: Path,
-    target_directory: Path,
-    content: bytes,
+    directory: Path, target_directory: Path, content: bytes
 ) -> None:
     def move_function() -> None:
         directory.rename(target_directory, exist_ok=True)
@@ -124,9 +118,7 @@ def test_move_directory_existing(
 
 @Given.bytes
 def test_replace_directory_existing(
-    directory: Path,
-    directory2: Path,
-    content: bytes,
+    directory: Path, directory2: Path, content: bytes
 ) -> None:
     def move_function() -> None:
         directory.replace(directory2)
@@ -135,10 +127,7 @@ def test_replace_directory_existing(
 
 
 def verify_move_existing(
-    move_function: Callable[[], None],
-    directory: Path,
-    directory2: Path,
-    content: bytes,
+    move_function: Callable[[], None], directory: Path, directory2: Path, content: bytes
 ) -> None:
     filename = directory.name
     subpath = directory / filename

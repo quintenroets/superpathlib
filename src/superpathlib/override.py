@@ -13,11 +13,7 @@ class Path(extra_functionality.Path):
     """
 
     def touch(  # type: ignore[override]
-        self,
-        mode: int = 0o666,
-        *,
-        exist_ok: bool = True,
-        mtime: float | None = None,
+        self, mode: int = 0o666, *, exist_ok: bool = True, mtime: float | None = None
     ) -> None:
         try:
             super().touch(mode=mode, exist_ok=exist_ok)

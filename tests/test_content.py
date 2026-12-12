@@ -37,9 +37,7 @@ parametrize_content_properties = pytest.mark.parametrize(
 @slower_test_settings
 @given(data=strategies.data())
 def test_content_property(
-    path: Path,
-    content_property: ContentProperty,
-    data: strategies.DataObject,
+    path: Path, content_property: ContentProperty, data: strategies.DataObject
 ) -> None:
     content_property.verify_round_trip(path, data)
 
@@ -48,9 +46,7 @@ def test_content_property(
 @settings(max_examples=2, deadline=3000)
 @given(data=strategies.data())
 def test_encrypted_content_property(
-    encrypted_path: Path,
-    content_property: ContentProperty,
-    data: strategies.DataObject,
+    encrypted_path: Path, content_property: ContentProperty, data: strategies.DataObject
 ) -> None:
     content_property.verify_round_trip(encrypted_path, data)
 

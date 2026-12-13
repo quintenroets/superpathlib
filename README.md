@@ -53,9 +53,9 @@ for line in path.lines:
 ### 2) Use instance properties to get/set file metadata:
 * get:
     * size: filesize
-    * is_empty: empty folder, empty file, or missing path
+    * is_empty: empty directory, empty file, or missing path
     * filetype: content type of a file
-    * content_hash: sha256 of a file or folder
+    * content_hash: sha256 of a file or directory
 * get & set:
     * mtime: modified time
 
@@ -67,7 +67,7 @@ path_new.mtime = path_old.mtime
 if path.filetype == "video":
     process(path)
 ```
-### 3) Use class properties to access commonly used folders:
+### 3) Use class properties to access commonly used directories:
 * docs
 * assets
 * ..
@@ -75,7 +75,7 @@ if path.filetype == "video":
 example:
 
 ```shell
-names_path = Path.assets / 'names'
+names_path = Path.script_assets / 'names'
 names = names_path.lines
 ```
 ### 4) Use additional functionality
@@ -94,7 +94,7 @@ process(log)
 ### 5) Enhance existing functionality
 * Automatically create parents when writing files, creating new files, renaming files, ..
 * Return default values when path does not exist (e.g. size = 0, lines=[])
-* Support replacing folders instead files only if specified
+* Support replacing existing directories in addition to files
 
 ### 6) Inherit from superpathlib Path to define your own additional functionality:
 
@@ -104,6 +104,8 @@ example:
 import superpathlib
 
 class Path(superpathlib.Path):
+    HOME = superpathlib.classproperty(lambda cls: cls("/mnt/home"))
+
     def count_children(self):
         return sum(1 for _ in self.iterdir())
 ```

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import io
+import os
 from typing import TYPE_CHECKING, Any
 
 from . import metadata_properties
@@ -25,11 +27,11 @@ class Path(metadata_properties.Path):
     @property
     @catch_missing(default="")
     def text(self) -> str:
-        return self.read_text()
+        return io.TextIOWrapper(io.BytesIO(self.byte_content), encoding="utf-8").read()
 
     @text.setter
     def text(self, value: object) -> None:
-        self.write_text(str(value))
+        self.byte_content = str(value).replace("\n", os.linesep).encode()
 
     @property
     def lines(self) -> list[str]:

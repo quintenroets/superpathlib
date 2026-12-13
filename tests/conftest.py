@@ -6,7 +6,6 @@ import pytest
 from hypothesis import HealthCheck, settings
 
 from superpathlib import Path
-from superpathlib.encrypted import EncryptedPath
 
 
 def pytest_configure() -> None:
@@ -72,7 +71,7 @@ def target_directory(*, in_memory: bool) -> Iterator[Path]:
 
 
 @pytest.fixture
-def encrypted_path(path: Path) -> Iterator[EncryptedPath]:
+def encrypted_path(path: Path) -> Iterator[Path]:
     with path.encrypted as encrypted_path:
         yield encrypted_path
     assert not encrypted_path.exists()

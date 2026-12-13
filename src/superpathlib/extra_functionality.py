@@ -1,5 +1,6 @@
 import contextlib
 import os
+import pathlib
 import sys
 import typing
 from collections.abc import Callable
@@ -9,6 +10,9 @@ from typing import Any, Self
 from . import content_properties
 
 if typing.TYPE_CHECKING:
+    from pydantic import GetCoreSchemaHandler
+    from pydantic_core import CoreSchema
+
     from .encrypted import EncryptedPath
 
 
@@ -102,6 +106,14 @@ class Path(content_properties.Path):
         path = cls.tempfile(in_memory=in_memory, create=False)
         path.mkdir()
         return path
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, source: type[Self], handler: "GetCoreSchemaHandler"
+    ) -> "CoreSchema":
+        from pydantic_core import core_schema
+
+        return core_schema.no_info_after_validator_function(cls, handler(pathlib.Path))
 
     def __enter__(self) -> Self:
         return self

@@ -14,28 +14,14 @@ if TYPE_CHECKING:
 
 Owner = TypeVar("Owner", bound="Path")
 T = TypeVar("T")
-Getter = Callable[[Any], T]
 
 
 class classproperty:  # noqa: N801
-    def __init__(self, getter: Getter["Path"]) -> None:
+    def __init__(self, getter: Callable[[Any], "Path"]) -> None:
         self.getter = getter
 
     def __get__(self, instance: object, owner: type[Owner]) -> Owner:
         return cast("Owner", self.getter(owner))
-
-
-def catch_missing(default: object) -> Callable[[Getter[T]], Getter[T]]:
-    def wrap_getter(function: Getter[T]) -> Getter[T]:
-        def wrapper(self: Any) -> T:
-            try:
-                return function(self)
-            except FileNotFoundError:
-                return cast("T", default)
-
-        return wrapper
-
-    return wrap_getter
 
 
 class Path(pathlib.Path):
@@ -54,14 +40,16 @@ class Path(pathlib.Path):
 
     @property
     def byte_content(self) -> bytes:
-        return self.read_bytes()
+        try:
+            return self.read_bytes()
+        except FileNotFoundError:
+            return b""
 
     @byte_content.setter
     def byte_content(self, value: bytes) -> None:
         self.write_bytes(value)
 
     @property
-    @catch_missing(default="")
     def text(self) -> str:
         return io.TextIOWrapper(io.BytesIO(self.byte_content), encoding="utf-8").read()
 
@@ -78,11 +66,10 @@ class Path(pathlib.Path):
         self.text = "\n".join(str(line) for line in value)
 
     @property
-    @catch_missing(default=None)
     def json(self) -> Any:
         import json
 
-        return json.loads(self.byte_content)
+        return json.loads(self.byte_content or "null")
 
     @json.setter
     def json(self, value: object) -> None:
@@ -91,7 +78,6 @@ class Path(pathlib.Path):
         self.text = json.dumps(value)
 
     @property
-    @catch_missing(default=None)
     def yaml(self) -> Any:
         import yaml
 
@@ -120,18 +106,16 @@ class Path(pathlib.Path):
         return EncryptedPath(path)
 
     @property
-    @catch_missing(default=0.0)
     def mtime(self) -> float:
-        return self.stat().st_mtime
+        return self.metadata.st_mtime
 
     @mtime.setter
     def mtime(self, value: float) -> None:
         os.utime(self, (value, value))
 
     @property
-    @catch_missing(default=0)
     def size(self) -> int:
-        return self.stat().st_size
+        return self.metadata.st_size
 
     @property
     def is_empty(self) -> bool:
@@ -159,6 +143,13 @@ class Path(pathlib.Path):
                 hash_.update(f"{path.relative_to(self)}\0{file_hash}\0".encode())
         return hash_.hexdigest()
 
+    @property
+    def metadata(self) -> os.stat_result:
+        try:
+            return self.stat()
+        except FileNotFoundError:
+            return os.stat_result((0,) * os.stat_result.n_sequence_fields)
+
     def create_parent(self) -> Self:
         self.parent.mkdir(parents=True, exist_ok=True)
         return self.parent
@@ -167,7 +158,7 @@ class Path(pathlib.Path):
         self, dest: Self, *, include_mtime: bool = True, only_if_newer: bool = False
     ) -> None:
         if not only_if_newer or self.mtime > dest.mtime:
-            dest.byte_content = self.byte_content
+            dest.write_bytes(self.read_bytes())
             if include_mtime:
                 dest.mtime = self.mtime
 
@@ -270,7 +261,8 @@ class Path(pathlib.Path):
 class EncryptedPath(Path):
     @property
     def byte_content(self) -> bytes:
-        return run_gpg(self.read_bytes(), "--decrypt")
+        encrypted = super().byte_content
+        return run_gpg(encrypted, "--decrypt") if encrypted else b""
 
     @byte_content.setter
     def byte_content(self, value: bytes) -> None:

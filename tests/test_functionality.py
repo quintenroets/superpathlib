@@ -6,7 +6,7 @@ import pytest
 from pydantic import TypeAdapter
 
 from superpathlib import Path
-from superpathlib.encrypted import EncryptedPath
+from superpathlib.path import EncryptedPath
 from tests.content import Given, slower_test_settings
 
 MTIME_TOLERANCE = 0.01

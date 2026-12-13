@@ -1,2 +1,1 @@
-from .common_folders import classproperty
-from .path import Path
+from .path import Path, classproperty

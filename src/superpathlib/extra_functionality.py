@@ -16,12 +16,7 @@ if TYPE_CHECKING:
 
 
 class Path(content_properties.Path):
-    """
-    Additional functionality.
-    """
-
     def create_parent(self) -> Self:
-        # exist_ok=True: catch race conditions when calling multiple times
         self.parent.mkdir(parents=True, exist_ok=True)
         return self.parent
 
@@ -81,12 +76,7 @@ class Path(content_properties.Path):
     def tempfile(
         cls, *, in_memory: bool = True, create: bool = True, **kwargs: Any
     ) -> Self:
-        """
-        Context manager for temporary file creation.
-
-        with Path.tempfile() as tmp:     run_command(log_file=tmp)     logs = tmp.text
-        process_logs(logs)
-        """
+        """Create temporary file removed on exiting `with` block."""
         import tempfile
 
         if in_memory:

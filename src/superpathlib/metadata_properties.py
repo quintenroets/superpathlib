@@ -5,10 +5,6 @@ from .utils import catch_missing
 
 
 class Path(base.Path):
-    """
-    Properties to read & write metadata.
-    """
-
     @property
     @catch_missing(default=0.0)
     def mtime(self) -> float:
@@ -16,7 +12,7 @@ class Path(base.Path):
 
     @mtime.setter
     def mtime(self, time: float) -> None:
-        os.utime(self, (time, time))  # set create time as well
+        os.utime(self, (time, time))
 
     @property
     @catch_missing(default=0)

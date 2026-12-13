@@ -3,8 +3,6 @@
 - id: ruff-format
   entry: ruff
   args: [format, .]
-- entry: expand-docstrings
-  files: '\.py'
 - id: infer-missing-annotations
   entry: python
   args: [-m, libcst.tool, codemod, autotyping.AutotypeCommand, --aggressive]

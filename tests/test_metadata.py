@@ -8,7 +8,6 @@ from superpathlib import Path
 from tests.content import Given, slower_test_settings
 
 
-# avoid small numbers
 @given(mtime=strategies.floats(min_value=0.1, max_value=time.time()))
 def test_mtime(path: Path, mtime: float) -> None:
     assert isinstance(Path.mtime, property)

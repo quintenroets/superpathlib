@@ -12,10 +12,6 @@ if TYPE_CHECKING:
 
 
 class Path(metadata_properties.Path):
-    """
-    Properties to read & write content in different formats.
-    """
-
     @property
     def byte_content(self) -> bytes:
         return self.read_bytes()

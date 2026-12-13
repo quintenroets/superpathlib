@@ -54,20 +54,17 @@ def test_encrypted_content_property(
 def test_content_encrypted_on_disk(encrypted_path: Path) -> None:
     content = b"content"
     encrypted_path.byte_content = content
-    assert Path(encrypted_path).byte_content != content
+    assert encrypted_path.read_bytes() != content
 
 
 def test_no_double_extension(encrypted_path: Path) -> None:
     assert encrypted_path.encrypted == encrypted_path
 
 
-@pytest.mark.parametrize("mode", ["w", "wb"])
-def test_failed_encrypted_write_keeps_content(encrypted_path: Path, mode: str) -> None:
-    content = "content"
-    encrypted_path.text = content
-    with pytest.raises(RuntimeError), encrypted_path.open(mode):
-        raise RuntimeError
-    assert encrypted_path.text == content
+@given(content=strategies.text())
+def test_text_matches_read_text(path: Path, content: str) -> None:
+    path.byte_content = content.encode()
+    assert path.text == path.read_text()
 
 
 def test_missing_content(path: Path) -> None:

@@ -1,20 +1,17 @@
 import contextlib
-from collections.abc import Generator
+from collections.abc import Callable, Generator
+from functools import partial
 from os import PathLike
-from typing import IO, Any, Self
+from typing import IO, Any, Self, TypeVar
 
 from . import extra_functionality
 
+T = TypeVar("T")
+
 
 class Path(extra_functionality.Path):
-    def touch(  # type: ignore[override]
-        self, mode: int = 0o666, *, exist_ok: bool = True, mtime: float | None = None
-    ) -> None:
-        try:
-            super().touch(mode=mode, exist_ok=exist_ok)
-        except FileNotFoundError:
-            self.create_parent()
-            super().touch(mode=mode, exist_ok=exist_ok)
+    def touch(self, *args: Any, mtime: float | None = None, **kwargs: Any) -> None:
+        retry_with_parent(self, partial(super().touch, *args, **kwargs))
         if mtime is not None:
             self.mtime = mtime
 
@@ -47,12 +44,14 @@ class Path(extra_functionality.Path):
         return self.rename(target, exist_ok=True)
 
     def open(self, mode: str = "r", **kwargs: Any) -> IO[Any]:  # type: ignore[override]
-        try:
-            res = super().open(mode, **kwargs)
-        except FileNotFoundError:
-            if "w" in mode or "a" in mode:
-                self.create_parent()
-                res = super().open(mode, **kwargs)
-            else:
-                raise
-        return res
+        open_ = partial(super().open, mode, **kwargs)
+        writes = any(flag in mode for flag in "wax")
+        return retry_with_parent(self, open_) if writes else open_()
+
+
+def retry_with_parent(path: Path, function: Callable[[], T]) -> T:
+    try:
+        return function()
+    except FileNotFoundError:
+        path.create_parent()
+        return function()

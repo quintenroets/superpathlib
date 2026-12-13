@@ -37,20 +37,17 @@ class Path(base.Path, metaclass=PropertyMeta):
     @classmethod
     @classproperty
     def docs(cls) -> Self:
-        path = cls.HOME / "Documents"
-        return cast("Self", path)
+        return cast("Self", cls.HOME / "Documents")
 
     @classmethod
     @classproperty
     def scripts(cls) -> Self:
-        path = cls.docs / "Scripts"
-        return cast("Self", path)
+        return cast("Self", cls.docs / "Scripts")
 
     @classmethod
     @classproperty
     def script_assets(cls) -> Self:
-        path = cls.scripts / "assets"
-        return cast("Self", path)
+        return cast("Self", cls.scripts / "assets")
 
     @classmethod
     @classproperty
@@ -61,5 +58,4 @@ class Path(base.Path, metaclass=PropertyMeta):
     @classmethod
     @classproperty
     def draft(cls) -> Self:
-        path = cls.docs / "draft.txt"
-        return cast("Self", path)
+        return cast("Self", cls.docs / "draft.txt")

@@ -11,8 +11,8 @@ class Path(base.Path):
         return self.stat().st_mtime
 
     @mtime.setter
-    def mtime(self, time: float) -> None:
-        os.utime(self, (time, time))
+    def mtime(self, value: float) -> None:
+        os.utime(self, (value, value))
 
     @property
     @catch_missing(default=0)
@@ -27,10 +27,8 @@ class Path(base.Path):
     def filetype(self) -> str | None:
         import mimetypes
 
-        filetype = mimetypes.guess_type(self)[0]
-        if filetype:
-            filetype = filetype.split("/")[0]
-        return filetype
+        mime_type = mimetypes.guess_type(self)[0]
+        return mime_type.split("/")[0] if mime_type else None
 
     @property
     def content_hash(self) -> str:

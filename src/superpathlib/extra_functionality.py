@@ -37,10 +37,8 @@ class Path(content_properties.Path):
                 dest.mtime = self.mtime
 
     def remove(self) -> None:
-        if self.is_dir():
-            self.rmtree(missing_ok=True)
-        else:
-            self.unlink(missing_ok=True)
+        remove = self.rmtree if self.is_dir() else self.unlink
+        remove(missing_ok=True)
 
     def rmtree(
         self,
@@ -51,26 +49,17 @@ class Path(content_properties.Path):
     ) -> None:
         import shutil
 
-        context = (
-            contextlib.suppress(FileNotFoundError)
-            if missing_ok
-            else contextlib.nullcontext()
-        )
+        exceptions = (FileNotFoundError,) if missing_ok else ()
         handler_name = "onexc" if sys.version_info >= (3, 12) else "onerror"
         handler_argument: dict[str, Any] = {handler_name: handle_removal_error}
-        with context:
+        with contextlib.suppress(*exceptions):
             shutil.rmtree(self, ignore_errors, **handler_argument)
         if not remove_root:
             self.mkdir()
 
     def subpath(self, *parts: str) -> Self:
-        path = self
-        tokens_to_replace = os.sep, "."
-        for part in parts:
-            for token in tokens_to_replace:
-                part = part.replace(token, "_")  # noqa: PLW2901
-            path /= part
-        return path
+        names = (part.replace(os.sep, "_").replace(".", "_") for part in parts)
+        return self.joinpath(*names)
 
     @classmethod
     def tempfile(
@@ -79,16 +68,10 @@ class Path(content_properties.Path):
         """Create temporary file removed on exiting `with` block."""
         import tempfile
 
-        if in_memory:
-            in_memory_folder = cls("/") / "dev" / "shm"
-            if in_memory_folder.exists():  # pragma: nocover
-                kwargs["dir"] = in_memory_folder
-        file_handle, path_str = tempfile.mkstemp(**kwargs)
-        os.close(file_handle)
-        path = cls(path_str)
-        if not create:
-            path.unlink()
-        return path
+        if in_memory and (directory := cls("/dev", "shm")).exists():
+            kwargs["dir"] = directory  # pragma: nocover
+        with tempfile.NamedTemporaryFile(delete=not create, **kwargs) as file:
+            return cls(file.name)
 
     @classmethod
     def tempdir(cls, *, in_memory: bool = True) -> Self:
@@ -107,12 +90,7 @@ class Path(content_properties.Path):
     def __enter__(self) -> Self:
         return self
 
-    def __exit__(
-        self,
-        exception_type: type[BaseException] | None,
-        exception_value: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
+    def __exit__(self, *_: object) -> None:
         self.remove()
 
 

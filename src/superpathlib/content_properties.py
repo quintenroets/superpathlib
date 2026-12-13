@@ -34,7 +34,7 @@ class Path(metadata_properties.Path):
         return self.text.splitlines()
 
     @lines.setter
-    def lines(self, value: Iterable[Any]) -> None:
+    def lines(self, value: Iterable[object]) -> None:
         self.text = "\n".join(str(line) for line in value)
 
     @property
@@ -45,7 +45,7 @@ class Path(metadata_properties.Path):
         return json.loads(self.byte_content)
 
     @json.setter
-    def json(self, value: Any) -> None:
+    def json(self, value: object) -> None:
         import json
 
         self.text = json.dumps(value)
@@ -59,7 +59,7 @@ class Path(metadata_properties.Path):
         return yaml.load(self.byte_content, Loader=loader)  # noqa: S506
 
     @yaml.setter
-    def yaml(self, value: Any) -> None:
+    def yaml(self, value: object) -> None:
         import yaml
 
         dumper = yaml.CSafeDumper if yaml.__with_libyaml__ else yaml.SafeDumper
@@ -68,9 +68,7 @@ class Path(metadata_properties.Path):
     @property
     def cached_yaml(self) -> Any:
         cache_file = self.with_name(self.name + ".cache")
-        mtime = self.mtime
-        exists = mtime > 0
-        if exists and cache_file.mtime != mtime:
+        if (mtime := self.mtime) and cache_file.mtime != mtime:
             cache_file.json = self.yaml
             cache_file.mtime = mtime
-        return cache_file.json if exists else None
+        return cache_file.json if mtime else None

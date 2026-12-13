@@ -62,10 +62,9 @@ ignore = [
     "COM812",   # missing trailing comma
     "CPY001",   # missing copyright notice
     "D1",       # missing docstrings
-    "D200",     # one-line docstring
     "D203",     # conflicts with D211
     "D205",     # blank line between summary and description
-    "D212",     # conflicts with D213
+    "D213",     # conflicts with D212
     "D401",     # imperative first line
     "G004",     # logging f-string
     "PLC0415",  # lazy imports for import performance and optional dependencies

@@ -29,15 +29,6 @@ class PropertyMeta(abc.ABCMeta):
 
 
 class Path(base.Path, metaclass=PropertyMeta):
-    """
-    Expose common folders as attributes.
-
-    Use classmethod properties to ensure child classes return instance
-    of child class. The classmethod and property decorators are combined
-    in a single decorated because chaining them directly is deprecated
-    since python3.11.
-    """
-
     @classmethod
     @classproperty
     def HOME(cls) -> Self:  # noqa: N802
@@ -64,9 +55,7 @@ class Path(base.Path, metaclass=PropertyMeta):
     @classmethod
     @classproperty
     def assets(cls) -> Self:
-        """
-        Often overwritten by child classes for specific project.
-        """
+        """Overridden by child classes to point at their project's assets."""
         return cast("Self", cls.script_assets)
 
     @classmethod

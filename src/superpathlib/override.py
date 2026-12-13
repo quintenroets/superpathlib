@@ -7,10 +7,6 @@ from . import extra_functionality
 
 
 class Path(extra_functionality.Path):
-    """
-    Overwrite existing methods with exception handling.
-    """
-
     def touch(  # type: ignore[override]
         self, mode: int = 0o666, *, exist_ok: bool = True, mtime: float | None = None
     ) -> None:
@@ -20,7 +16,7 @@ class Path(extra_functionality.Path):
             self.create_parent()
             super().touch(mode=mode, exist_ok=exist_ok)
         if mtime is not None:
-            self.mtime = mtime  # set time after touch or it is immediately overwritten
+            self.mtime = mtime
 
     def rmdir(self) -> None:
         with contextlib.suppress(FileNotFoundError):

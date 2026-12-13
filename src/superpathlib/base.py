@@ -4,10 +4,6 @@ import sys
 
 
 class Path(pathlib.Path):  # pragma: nocover
-    """
-    Extend pathlib functionality and enable further extensions by inheriting.
-    """
-
     # _flavour attribute explicitly required to inherit from pathlib
     if sys.version_info < (3, 12):
         _flavour = (

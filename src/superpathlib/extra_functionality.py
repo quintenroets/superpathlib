@@ -31,11 +31,7 @@ class Path(content_properties.Path):
         return EncryptedPath(path)
 
     def copy_to(
-        self,
-        dest: Self,
-        *,
-        include_mtime: bool = True,
-        only_if_newer: bool = False,
+        self, dest: Self, *, include_mtime: bool = True, only_if_newer: bool = False
     ) -> None:
         if not only_if_newer or self.mtime > dest.mtime:
             dest.byte_content = self.byte_content
@@ -80,11 +76,7 @@ class Path(content_properties.Path):
 
     @classmethod
     def tempfile(
-        cls,
-        *,
-        in_memory: bool = True,
-        create: bool = True,
-        **kwargs: Any,
+        cls, *, in_memory: bool = True, create: bool = True, **kwargs: Any
     ) -> Self:
         """
         Context manager for temporary file creation.

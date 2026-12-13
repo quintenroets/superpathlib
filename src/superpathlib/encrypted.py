@@ -45,8 +45,7 @@ class EncryptedFile(io.BytesIO):
         super().__exit__(exception_type, exception, traceback)
 
     def cancel_write_if_failed(
-        self,
-        exception_type: type[BaseException] | None,
+        self, exception_type: type[BaseException] | None
     ) -> None:
         self.writing &= exception_type is None
 

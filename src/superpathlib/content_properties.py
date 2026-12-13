@@ -36,42 +36,36 @@ class Path(metadata_properties.Path):
         return self.text.splitlines()
 
     @lines.setter
-    def lines(self, lines: Iterable[Any]) -> None:
-        self.text = "\n".join(str(line) for line in lines)
+    def lines(self, value: Iterable[Any]) -> None:
+        self.text = "\n".join(str(line) for line in value)
 
     @property
     @catch_missing(default=None)
     def json(self) -> Any:
-        with self.open("rb") as fp:
-            import json
-
-            return json.load(fp)
-
-    @json.setter
-    def json(self, content: Any) -> None:
         import json
 
-        with self.open("w") as fp:
-            json.dump(content, fp)
+        return json.loads(self.byte_content)
+
+    @json.setter
+    def json(self, value: Any) -> None:
+        import json
+
+        self.text = json.dumps(value)
 
     @property
     @catch_missing(default=None)
     def yaml(self) -> Any:
-        with self.open("rb") as fp:
-            import yaml
+        import yaml
 
-            # C implementation much faster
-            loader = yaml.CSafeLoader if yaml.__with_libyaml__ else yaml.SafeLoader
-            return yaml.load(fp, Loader=loader)  # noqa: S506
+        loader = yaml.CSafeLoader if yaml.__with_libyaml__ else yaml.SafeLoader
+        return yaml.load(self.byte_content, Loader=loader)  # noqa: S506
 
     @yaml.setter
     def yaml(self, value: Any) -> None:
         import yaml
 
-        # C implementation much faster
         dumper = yaml.CSafeDumper if yaml.__with_libyaml__ else yaml.SafeDumper
-        with self.open("w") as fp:
-            yaml.dump(value, fp, Dumper=dumper, width=1024)
+        self.text = yaml.dump(value, Dumper=dumper, width=1024)
 
     @property
     def cached_yaml(self) -> Any:

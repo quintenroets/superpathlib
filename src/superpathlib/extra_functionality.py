@@ -2,14 +2,13 @@ import contextlib
 import os
 import pathlib
 import sys
-import typing
 from collections.abc import Callable
 from types import TracebackType
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any, Self
 
 from . import content_properties
 
-if typing.TYPE_CHECKING:
+if TYPE_CHECKING:
     from pydantic import GetCoreSchemaHandler
     from pydantic_core import CoreSchema
 

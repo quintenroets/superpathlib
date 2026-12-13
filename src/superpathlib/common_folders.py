@@ -1,7 +1,6 @@
 import abc
 import sys
-import typing
-from typing import Any, Self
+from typing import Any, Self, cast
 
 from simple_classproperty import classproperty
 
@@ -48,19 +47,19 @@ class Path(base.Path, metaclass=PropertyMeta):
     @classproperty
     def docs(cls) -> Self:
         path = cls.HOME / "Documents"
-        return typing.cast("Self", path)
+        return cast("Self", path)
 
     @classmethod
     @classproperty
     def scripts(cls) -> Self:
         path = cls.docs / "Scripts"
-        return typing.cast("Self", path)
+        return cast("Self", path)
 
     @classmethod
     @classproperty
     def script_assets(cls) -> Self:
         path = cls.scripts / "assets"
-        return typing.cast("Self", path)
+        return cast("Self", path)
 
     @classmethod
     @classproperty
@@ -68,10 +67,10 @@ class Path(base.Path, metaclass=PropertyMeta):
         """
         Often overwritten by child classes for specific project.
         """
-        return typing.cast("Self", cls.script_assets)
+        return cast("Self", cls.script_assets)
 
     @classmethod
     @classproperty
     def draft(cls) -> Self:
         path = cls.docs / "draft.txt"
-        return typing.cast("Self", path)
+        return cast("Self", path)

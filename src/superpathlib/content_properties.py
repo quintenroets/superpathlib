@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-import typing
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from . import metadata_properties
 from .utils import catch_missing
 
-if typing.TYPE_CHECKING:  # pragma: nocover
+if TYPE_CHECKING:
     from collections.abc import Iterable
 
 

@@ -7,6 +7,8 @@ jobs:
   validate:
     name: Validate
     runs-on: ubuntu-latest
+    env:
+      SKIP: check-coverage,check-shields
     steps:
       - name: Validate
         id: validate

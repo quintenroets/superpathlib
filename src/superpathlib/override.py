@@ -1,5 +1,4 @@
 import contextlib
-import errno
 from collections.abc import Generator
 from os import PathLike
 from typing import IO, Any, Self
@@ -35,32 +34,17 @@ class Path(extra_functionality.Path):
         target_path = self.__class__(target)
         rename = super().replace if exist_ok else super().rename
         try:
-            target_path = rename(target_path)
-        except FileNotFoundError:
-            target_path.create_parent()
-            target_path = rename(target_path)
-        except OSError as exception:
-            if exist_ok and exception.errno == errno.ENOTEMPTY:
-                target_path.rmtree()
-                target_path = rename(target_path)
-            elif exception.errno == errno.EXDEV:  # pragma: nocover
-                # target is on different file system
-                import shutil
+            rename(target_path)
+        except OSError:
+            import shutil
 
-                if target_path.exists():
-                    if exist_ok:
-                        if self.is_dir():
-                            target_path.rmtree()
-                        else:
-                            target_path.unlink()  # pragma: nocover
-                    else:
-                        message = f"Target already exists: {target_path}"
-                        raise FileExistsError(message) from exception
-                else:
-                    target_path.create_parent()
-                target_path = self.__class__(shutil.move(self, target_path))
-            else:
+            inside_target = self.resolve().is_relative_to(target_path.resolve())
+            if exist_ok and self.exists() and not inside_target:
+                target_path.remove()
+            elif target_path.exists():
                 raise
+            target_path.create_parent()
+            shutil.move(self, target_path)
         return target_path
 
     def replace(self, target: str | PathLike[str]) -> Self:

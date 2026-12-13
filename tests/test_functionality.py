@@ -3,8 +3,10 @@ import re
 from collections.abc import Callable
 
 import pytest
+from pydantic import TypeAdapter
 
 from superpathlib import Path
+from superpathlib.encrypted import EncryptedPath
 from tests.content import Given, slower_test_settings
 
 MTIME_TOLERANCE = 0.01
@@ -182,3 +184,9 @@ def test_touch_creates_parent(directory: Path) -> None:
     path = directory / "a" / "b"
     path.touch()
     assert path.exists()
+
+
+def test_pydantic_validation_returns_subclass() -> None:
+    path = TypeAdapter(EncryptedPath).validate_python("relative")
+    assert type(path) is EncryptedPath
+    assert path == EncryptedPath("relative")
